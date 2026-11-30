@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+usage() {
+    printf 'delolder: %s\nUsage: delolder [-v|-d] N [--] dirs...\n' "$1" >&2
+    exit 2
+}
+
+mode=
+days=
+parse_options=1
+dirs=()
+
+for arg in "$@"; do
+    if (( parse_options )); then
+        case $arg in
+            --) parse_options=0; continue ;;
+            -v|-d)
+                [[ -z $mode || $mode == "$arg" ]] || usage 'use only one of -v and -d'
+                mode=$arg
+                continue
+                ;;
+            -*) usage "unknown option: $arg" ;;
+        esac
+    fi
+
+    if [[ -z $days ]]; then
+        [[ $arg =~ ^[0-9]+$ ]] || usage "expected a nonnegative number of days: $arg"
+        days=$arg
+    else
+        [[ -n $arg ]] || usage 'empty directory name'
+        # A relative path must not be interpreted as part of the find expression.
+        case $arg in
+            /*|[a-zA-Z]:/*) dirs+=("$arg") ;;
+            *) dirs+=("./$arg") ;;
+        esac
+    fi
+done
+
+[[ -n $days && ${#dirs[@]} -gt 0 ]] || usage 'specify a number of days and at least one directory'
+for dir in "${dirs[@]}"; do
+    [[ -d $dir ]] || usage "not a directory: $dir"
+done
+
+case $mode in
+    -d) action=(-print) ;;
+    -v) action=(-delete -print) ;;
+    *) action=(-delete) ;;
+esac
+
+TZ=UTC0 exec find "${dirs[@]}" -depth -type f ! -newermt "$days days ago" "${action[@]}"

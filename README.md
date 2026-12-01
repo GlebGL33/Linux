@@ -18,8 +18,3 @@ delolder [-v|-d] N [--] dirs...
 ```
 
 Проверки запускаются командой `bash test.sh`. Скрипт проверки создаёт отдельный временный каталог с тестовыми файлами.
-
-Скриншоты вывода Git Bash на Windows
-
-- [Dry-run и ошибочная опция](screenshots/dry-run.png)
-- [Удаление и verbose](screenshots/delete.png)

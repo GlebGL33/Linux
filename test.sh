@@ -21,23 +21,23 @@ printf '\n$ delolder 10 tmp obj backup -d\n'
 second=$(delolder 10 tmp obj backup -d)
 printf '%s\n' "$second"
 [[ $second == "$first" && -f 'tmp/nested/old file' && -f obj/old && -f backup/old ]]
-echo 'OK: both dry runs left the files in place.'
+echo 'ОК: обе пробные проверки оставили файлы на месте.'
 
 printf '\n$ delolder 10 dir1 dir2 -dir3\n'
 status=0
 delolder 10 dir1 dir2 -dir3 || status=$?
 [[ $status == 2 ]]
-printf 'Exit status: %s\n' "$status"
+printf 'Код завершения: %s\n' "$status"
 
 printf '\n$ delolder 10 tmp obj -- backup -d\n'
 deleted=$(delolder 10 tmp obj -- backup -d)
 [[ -z $deleted && ! -e 'tmp/nested/old file' && ! -e obj/old && ! -e backup/old && ! -e ./-d/old ]]
 [[ -f tmp/keep && -d tmp/nested && -d ./-d ]]
-echo 'OK: all four old files removed, including the file in ./-d.'
-echo 'OK: directories and the newer file remain.'
+echo 'ОК: все четыре старых файла удалены, включая файл в ./-d.'
+echo 'ОК: каталоги и более новый файл остались на месте.'
 
 printf "\n$ delolder -v 10 'old files'\n"
 verbose=$(delolder -v 10 'old files')
 printf '%s\n' "$verbose"
 [[ $verbose == './old files/old' && ! -e 'old files/old' ]]
-echo 'OK: verbose printed the deleted path.'
+echo 'ОК: режим -v вывел путь удалённого файла.'
